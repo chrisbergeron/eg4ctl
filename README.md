@@ -27,6 +27,25 @@ go build -o eg4ctl ./cmd/eg4ctl
 | `eg4ctl listen --host <ip> --duration 150s` | Print every frame the dongle pushes (identifies dongle + inverter serials) |
 | `eg4ctl read --host <ip> --type input --reg 0 --count 40` | Read a register bank |
 | `eg4ctl status --host <ip> [--format json]` | Decoded snapshot (SoC, PV, battery) — **experimental offsets** + raw hex |
+| `eg4ctl cloud devices` | List inverters/midboxes on the monitor.eg4electronics.com account |
+| `eg4ctl cloud runtime --serial <sn>` | Live snapshot via the cloud (SoC, PV, battery, grid, EPS) |
+| `eg4ctl cloud energy --serial <sn>` | Daily/lifetime kWh counters |
+| `eg4ctl cloud gridboss --serial <sn>` | GridBoss (midbox) snapshot |
+| `eg4ctl cloud mode --serial <sn>` | Working-mode `FUNC_*` flags (hold register 21) |
+
+## Cloud client
+
+When the dongle's plain tcp/8000 interface is unavailable (newer encrypted
+dongle firmware), `eg4ctl cloud` reads the same data from the EG4 monitor
+portal (a LuxPower WManage deployment). All subcommands take `--format json`
+to emit the raw server response.
+
+Credentials: `EG4_CLOUD_ACCOUNT` + `EG4_CLOUD_PASSWORD` env vars, or
+`--creds-from-bao` to pull them from OpenBao (`secret/holdingco/cb/cb/eg4`)
+via the `bao` CLI. Sessions live in memory only; nothing is written to disk.
+The client re-logins transparently when the portal expires the session.
+Read-only: the only "remote" call is `remoteRead/read`, which polls — never
+writes — the inverter.
 
 Reads require `--dongle-serial` and `--inverter-serial` (10 chars each — on
 the dongle sticker, or shown by `listen` once frames arrive). Defaults come
@@ -49,8 +68,8 @@ from `EG4_HOST`, `EG4_DONGLE_SERIAL`, `EG4_INVERTER_SERIAL`.
 
 ## Roadmap
 
-- Cloud client for monitor.eg4electronics.com (blocked on vault grant,
-  [CB-6](https://linear.app/holdingco11/issue/CB-6/cloud-api-client-blocked-grant-read-on-secretcbeg4))
+- ~~Cloud client for monitor.eg4electronics.com~~ — done
+  ([CB-6](https://linear.app/holdingco11/issue/CB-6/cloud-api-client-blocked-grant-read-on-secretcbeg4))
 - `--format prometheus`, Nagios/Gatus freshness checks
   ([CB-7](https://linear.app/holdingco11/issue/CB-7/observability-format-jsonprom-nagiosgatus-checks-loki-logging))
 - Verified FlexBoss21/GridBoss register maps; write mode behind

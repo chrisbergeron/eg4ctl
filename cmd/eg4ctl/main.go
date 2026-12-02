@@ -30,6 +30,7 @@ Commands:
   listen     Connect to a dongle and print every frame it pushes
   read       Read input/hold registers (needs --dongle-serial and --inverter-serial)
   status     Read input bank 0 and print decoded fields (EXPERIMENTAL) + raw
+  cloud      monitor.eg4electronics.com portal client (devices/runtime/energy/gridboss/mode)
   version    Print version
 
 Environment defaults: EG4_HOST, EG4_DONGLE_SERIAL, EG4_INVERTER_SERIAL
@@ -52,6 +53,8 @@ func main() {
 		err = cmdRead(args)
 	case "status":
 		err = cmdStatus(args)
+	case "cloud":
+		err = cmdCloud(args)
 	case "version":
 		fmt.Println(version)
 	default:
