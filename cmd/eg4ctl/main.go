@@ -271,11 +271,15 @@ func cmdStatus(args []string) error {
 		}
 		return json.NewEncoder(os.Stdout).Encode(out)
 	}
-	fmt.Printf("inverter %s (EXPERIMENTAL decode — verify offsets, CB-2)\n", td.InverterSerial)
+	fmt.Printf("inverter %s (bank-0 decode verified vs cloud 2026-12-04, FlexBoss21 FAAB-2021)\n", td.InverterSerial)
 	fmt.Printf("  status      %d\n", b0.Status)
 	fmt.Printf("  soc         %d%%   soh %d%%\n", b0.SOC, b0.SOH)
 	fmt.Printf("  battery     %.1f V  charge %d W  discharge %d W\n", b0.VBat, b0.PCharge, b0.PDischarge)
 	fmt.Printf("  pv          %.1f/%.1f/%.1f V  %d/%d/%d W\n", b0.VPV1, b0.VPV2, b0.VPV3, b0.PPV1, b0.PPV2, b0.PPV3)
+	if b0.VacR > 0 || b0.VepsR > 0 {
+		fmt.Printf("  grid        %.1f V  %.2f Hz  pf %.3f\n", b0.VacR, b0.Fac, b0.PF)
+		fmt.Printf("  eps         %.1f V  %.2f Hz\n", b0.VepsR, b0.Feps)
+	}
 	fmt.Printf("  raw         %s\n", hex.EncodeToString(td.Values))
 	return nil
 }

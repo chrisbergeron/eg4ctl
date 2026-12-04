@@ -201,8 +201,13 @@ func (f *Frame) ParseTranslatedData() (*TranslatedData, error) {
 	}
 	if td.DeviceFunction == DevFuncReadHold || td.DeviceFunction == DevFuncReadInput {
 		rest := df[14:]
-		if td.AddressAction&0x01 != 0 && len(rest) > 1 && int(rest[0]) == len(rest)-1 {
-			// response: value-length byte then register bytes
+		// Responses carry a value-length byte before the register bytes.
+		// Gate on the length byte matching, NOT on AddressAction: live
+		// FlexBoss21 responses send AddressAction=0x00, which made this
+		// branch miss and shifted every decoded register one byte left
+		// (CB-2 — the "SoC 173%" symptom). A false positive would need
+		// the first register's low byte to equal exactly len(rest)-1.
+		if len(rest) > 1 && int(rest[0]) == len(rest)-1 {
 			td.Values = rest[1:]
 		} else {
 			td.Values = rest
